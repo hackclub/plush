@@ -1,4 +1,3 @@
-
 <script>
     import { cubicOut } from "svelte/easing";
     import { fly } from "svelte/transition";
@@ -13,6 +12,7 @@
         "blahaj_hoodie",
         "bunny_lamp",
         "capybara_lamp",
+        "orpheusPlushie",
         "capybara_plush",
         "blahaj_ikea",
         "djungleskog_shirt",
@@ -267,7 +267,7 @@
         position: fixed;
         transform: translate(-50%, -50%);
         left: 50%;
-        top: 610px;
+        bottom: 40px;
         font-size: 70px;
         z-index: 99;
         user-select: none;
@@ -277,12 +277,12 @@
 
     @keyframes bobArrow {
         0%, 100% {
-            top: 610px;
+            bottom: 40px;
             color: white;
         }
 
         50% {
-            top: 620px;
+            bottom: 30px;
             color: rgb(216, 239, 250);
         }
     }
@@ -401,6 +401,8 @@
         display: block;
         width: 100%;
         height: auto;
+        user-select: none;
+        z-index: 20;
     }
 
     .crateIkea {
@@ -447,9 +449,15 @@
         display: flex;
         flex-direction: row;
     }
+    #ideasGraphic {
+        width: 50%;
+        height: 500px;
+        margin-bottom: 80px;
+        position: relative;
+    }
     #ideaSide {
         margin-left: 100px;
-        margin-top: 100px;
+        margin-top: 50px;
         div {
             margin: 10px;
             border: 4px solid white;
@@ -457,30 +465,126 @@
             border-radius: 20px;
             padding: 20px;
             width: fit-content;
+            height: fit-content;
             font-family: Cal Sans, Host Grotesk;
+            opacity: 0.25;
+            animation: ideaGlow 12s infinite ease-in-out;
+        }
+
+        div:nth-child(1) {
+            animation-delay: 0s;
+        }
+        div:nth-child(2) {
+            animation-delay: 3s;
+        }
+        div:nth-child(3) {
+            animation-delay: 6s;
+        }
+        div:nth-child(4) {
+            animation-delay: 9s;
         }
     }
-    @media screen and (max-width: 750px) {
+
+    /* 12s total cycle: ~4s active window (fade in + hold + fade out) so only 1 is lit at a time */
+    @keyframes ideaGlow {
+        0%, 35%, 100% {
+            opacity: 0.5;
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: none;
+        }
+        8%, 25% {
+            opacity: 1;
+            border-color: rgb(237, 233, 178);
+            box-shadow: 0 0 20px rgba(237, 233, 178, 0.35);
+        }
+    }
+
+    @keyframes ideaGlowMobile {
+        0%, 30%, 100% {
+            opacity: 0;
+            border-color: rgb(237, 233, 178);
+            box-shadow: none;
+        }
+        8%, 25% {
+            opacity: 1;
+            border-color: rgb(237, 233, 178);
+            box-shadow: 0 0 20px rgba(237, 233, 178, 0.35);
+        }
+    }
+
+    #ideaSide_mobile {
+        position: relative;
+        height: 100px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+        margin-bottom: 30px;
+        div {
+            position: absolute;
+            border: 4px solid white;
+            background-color: rgba(128, 128, 128, 0.227);
+            border-radius: 20px;
+            padding: 20px;
+            width: fit-content;
+            margin-left: 20px;
+            margin-right: 20px;
+            font-family: Cal Sans, Host Grotesk;
+            opacity: 0;
+            animation: ideaGlowMobile 12s infinite ease-in-out;
+        }
+
+        div:nth-child(1) {
+            animation-delay: 0s;
+        }
+        div:nth-child(2) {
+            animation-delay: 3s;
+        }
+        div:nth-child(3) {
+            animation-delay: 6s;
+        }
+        div:nth-child(4) {
+            animation-delay: 9s;
+        }
+    }
+    
+    @media (prefers-reduced-motion: reduce) {
+        #heidiEyes, #orpheusEyes {
+            display: none !important;
+        }
+
+        #prizeCarousel img,
+        #prizeCarousel .item {
+            animation: none !important;
+            transition: none !important;
+        }
+
         #ideaSide {
-            margin-left: 0;
-            margin-top: 30px;
-            display: flex;
-            flex-direction: column;
             div {
-                width: 85%;
-                display: block;
-                margin: 0 auto;
-                margin-bottom: 20px;
+                animation: none !important;
+                opacity: 1 !important;
+            }
+        }
+        #ideaSide_mobile {
+            display: block;
+            height: fit-content;
+            div {
+                transition: none !important;
+                opacity: 1;
+                position: static;
+                margin: 10px 20px;
             }
         }
     }
 </style>
 
-<div id="titleBox" style:top={180-(scrollY/20)}px>
-    <h1 id="title" translate="no" aria-label="Plush">
+<header>
+    <div id="titleBox" style:top={180-(scrollY/20)}px>
+    <h1 id="title" translate="no">
         {#each letters as char, i}
             <span aria-hidden="true" class="char" style="--index: {i}">{char}</span>
         {/each}
+        <span class="sr-only">Plush</span>
     </h1>
 
     <img
@@ -489,200 +593,222 @@
         src="/images/tag.webp"
         alt="Hack Club logo"
     />
-</div>
-
-<p id="desc" style:opacity={1-(scrollY)/600}>
-    Build <span>cute projects</span> get <span>cute prizes</span>
-</p>
-
-<!-- Shark and eyes share one animated container -->
-<div id="sharkContainer">
-    <img
-        id="shark"
-        src="/images/blahaj.webp"
-        alt="A large shark plushie with mascots riding on top"
-    />
-
-    <img
-        id="heidiEyes"
-        src="/images/heidi_eyes.webp"
-        alt=""
-    />
-    <img
-        id="orpheusEyes"
-        src="/images/orpheus_eyes.webp"
-        alt=""
-    />
-</div>
-
-<div id="login" style:display={(scrollY > 900 || screenWidth < 750) ? "none" : "block"}>
-    <Login />
-</div>
-
-{#if scrollY < 270}
-    <div id="collectionLeft">
-        <img
-            transition:fly={{x: -200, easing: cubicOut, duration: 2400}}
-            src="/images/shapes/shape2.webp"
-            alt=""
-            style="--index: 0; bottom: 150px; left: 100px;"
-        />
-
-        <img
-            transition:fly={{x: -200, easing: cubicOut, duration: 1200}}
-            src="/images/shapes/shape3.webp"
-            alt=""
-            style="--index: 1; scale: 0.4; left: -240px;"
-        />
-
-        <img
-            transition:fly={{x: 200, easing: cubicOut, duration: 1800}}
-            src="/images/shapes/shape5.webp"
-            alt=""
-            style="--index: 2; scale: 0.15; bottom: 450px; left: -400px; rotate: 190deg"
-        />
-
-        <img
-            transition:fly={{x: -200, easing: cubicOut, duration: 1900}}
-            src="/images/shapes/shape4.webp"
-            alt=""
-            style="--index: 3; scale: 0.25; bottom: 300px; left: -650px;"
-        />
     </div>
-{/if}
 
-{#if scrollY < 270}
-    <div id="collectionRight">
-        <img
-            transition:fly={{x: 200, easing: cubicOut, duration: 1800}}
-            src="/images/shapes/shape1.webp"
-            alt=""
-            style="--index: 1; scale: 0.7; bottom: 200px; right: -350px;"
-        />
-
-        <img
-            transition:fly={{x: 200, easing: cubicOut, duration: 2200}}
-            src="/images/shapes/shape5.webp"
-            alt=""
-            style="--index: 0; scale: 0.3; bottom: 0px; right: -200px;"
-        />
-
-        <img
-            transition:fly={{x: 200, easing: cubicOut, duration: 2200}}
-            src="/images/shapes/shape4.webp"
-            alt=""
-            style="--index: 2; scale: 0.15; bottom: -40px; right: 50px;"
-        />
-    </div>
-{/if}
-
-<span
-    aria-hidden="true"
-    id="initDirection"
-    class="material-symbols-outlined"
-    style:opacity={settled ? Math.max(0, 1 - (scrollY) / 300) : 0}
-    translate="no"
->
-    {screenWidth <= 750 ? "swipe_down" : "arrow_circle_down"}
-</span>
-
-<div id="bodyContent" style:background-color="black">
-    <img
-        src="/images/animalBanner.webp"
-        id="animalBanner"
-        alt="Decorative banner featuring animal plushies"
-    />
-
-    {#if screenWidth > 750}
-        <div aria-hidden="true" style:height=250px></div>
-    {:else}
-        <div aria-hidden="true" style:height=80px></div>
-    {/if}
-
-    <h2
-        style:font-size=50px
-        style:font-weight=900
-        style:color="rgb(237, 233, 178)"
-    >
-        about
-    </h2>
-
-    <p>
-        Build websites, games, and art about something toy-themed or cute.
-        <strong>Get plushies, lamps, merch, and more!</strong>
+    <p id="desc" style:opacity={1-(scrollY)/600}>
+        Build <span>cute projects</span> get <span>cute prizes</span>
     </p>
 
-    <div style="display: block; width: 90%; height: 300px; margin: {screenWidth > 750 ? '100px' : '80px'} auto 100px auto;">
-        <div id="prizeCarousel" aria-hidden="true">
-            <img alt="" src="/images/shapes/shape3.webp" style:user-select="none"/>
+    <!-- Shark and eyes share one animated container -->
+    <div id="sharkContainer">
+        <img
+            id="shark"
+            src="/images/blahaj.webp"
+            alt="A large shark plushie with mascots riding on top"
+        />
 
-            {#each displayList as itemName}
-                {@const isMerch = itemName.includes("shirt") || itemName.includes("hoodie") || itemName.includes("sweatshirt")}
-
-                <img
-                    class="item"
-                    src="/images/items/{itemName}.webp"
-                    alt=""
-                    style:opacity={currDisplay === itemName ? "1" : "0"}
-                    style:pointer-events={currDisplay === itemName ? "auto" : "none"}
-                    style:transform="translate(-50%, -50%) rotate({isMerch ? 5 : 0}deg)"
-                    aria-hidden={currDisplay === itemName ? "false" : "true"}
-                    translate="no"
-                />
-            {/each}
-        </div>
+        <img
+            id="heidiEyes"
+            src="/images/heidi_eyes.webp"
+            alt=""
+        />
+        <img
+            id="orpheusEyes"
+            src="/images/orpheus_eyes.webp"
+            alt=""
+        />
     </div>
 
-    <p>
-        Earn tokens from each project you build and ship. Use those tokens to
-        purchase <strong>crates</strong>, which unlock random prizes from its category.
-    </p>
+    <div id="login" style:display={(scrollY > 900 || screenWidth < 750) ? "none" : "block"}>
+        <Login />
+    </div>
 
-    <div
-        style:margin-top=-30px
-        style:margin-bottom=-20px;
-        id="landingCrates"
-        aria-label="A token, alongside examples of prize crates"
-        style:flex-direction={screenWidth > 750 ? "row" : "column"}
-    >
-        <div style:margin-top={screenWidth > 750 ? 0 : 50}px>
+    {#if scrollY < 270}
+        <div id="collectionLeft">
             <img
-                src="/images/tokenArrow{screenWidth > 750 ? "" : "_mobile"}.webp"
-                style:max-height=400px
-                style:animation="pulseShape 3s infinite ease-in-out"
-                id="landingCrates"
+                transition:fly={{x: -200, easing: cubicOut, duration: 2400}}
+                src="/images/shapes/shape2.webp"
                 alt=""
-                translate="no"
+                style="--index: 0; bottom: 150px; left: 100px;"
+            />
+
+            <img
+                transition:fly={{x: -200, easing: cubicOut, duration: 1200}}
+                src="/images/shapes/shape3.webp"
+                alt=""
+                style="--index: 1; scale: 0.4; left: -240px;"
+            />
+
+            <img
+                transition:fly={{x: 200, easing: cubicOut, duration: 1800}}
+                src="/images/shapes/shape5.webp"
+                alt=""
+                style="--index: 2; scale: 0.15; bottom: 450px; left: -400px; rotate: 190deg"
+            />
+
+            <img
+                transition:fly={{x: -200, easing: cubicOut, duration: 1900}}
+                src="/images/shapes/shape4.webp"
+                alt=""
+                style="--index: 3; scale: 0.25; bottom: 300px; left: -650px;"
             />
         </div>
+    {/if}
 
-        <div class="crateContainer">
-            <div class="crate crateIkea">
-                <img
-                    src="/images/crates/ikea.webp"
-                    alt=""
-                />
-            </div>
+    {#if scrollY < 270}
+        <div id="collectionRight">
+            <img
+                transition:fly={{x: 200, easing: cubicOut, duration: 1800}}
+                src="/images/shapes/shape1.webp"
+                alt=""
+                style="--index: 1; scale: 0.7; bottom: 200px; right: -350px;"
+            />
 
-            <div class="crate crateHoodies">
-                <img
-                    src="/images/crates/hoodies.webp"
-                    alt=""
-                />
-            </div>
+            <img
+                transition:fly={{x: 200, easing: cubicOut, duration: 2200}}
+                src="/images/shapes/shape5.webp"
+                alt=""
+                style="--index: 0; scale: 0.3; bottom: 0px; right: -200px;"
+            />
+
+            <img
+                transition:fly={{x: 200, easing: cubicOut, duration: 2200}}
+                src="/images/shapes/shape4.webp"
+                alt=""
+                style="--index: 2; scale: 0.15; bottom: -40px; right: 50px;"
+            />
         </div>
+    {/if}
+
+    <span
+        aria-hidden="true"
+        id="initDirection"
+        class="material-symbols-outlined"
+        style:opacity={settled ? Math.max(0, 1 - (scrollY) / 300) : 0}
+        translate="no"
+    >
+        {screenWidth <= 750 ? "swipe_down" : "arrow_circle_down"}
+    </span>
+</header>
+
+<main>
+    <div id="bodyContent" style:background-color="black">
+        <img
+            src="/images/animalBanner.webp"
+            id="animalBanner"
+            alt="Decorative banner featuring animal plushies"
+        />
+
+        {#if screenWidth > 750}
+            <div aria-hidden="true" style:height=250px></div>
+        {:else}
+            <div aria-hidden="true" style:height=80px></div>
+        {/if}
+
+        <h2
+            style:font-size=50px
+            style:font-weight=900
+        >
+            <span aria-hidden="true">about</span>
+            <span class="sr-only">About Plush</span>
+        </h2>
+
+        <section>
+            <h3><span class="sr-only">How Prizes Work</span></h3>
+            <p>
+                Build websites, games, and art about something toy-themed, cute, or fun!
+                <strong>Get plushies, lamps, merch, and more!</strong>
+            </p>
+
+            <div style="display: block; width: 90%; height: 300px; margin: {screenWidth > 750 ? '100px' : '80px'} auto 100px auto;">
+                <div id="prizeCarousel" aria-hidden="true">
+                    <img alt="" src="/images/shapes/shape3.webp" style:user-select="none"/>
+
+                    {#each displayList as itemName}
+                        {@const isMerch = itemName.includes("shirt") || itemName.includes("hoodie") || itemName.includes("sweatshirt")}
+
+                        <img
+                            class="item"
+                            src="/images/items/{itemName}.webp"
+                            alt=""
+                            style:opacity={currDisplay === itemName ? "1" : "0"}
+                            style:pointer-events={currDisplay === itemName ? "auto" : "none"}
+                            style:transform="translate(-50%, -50%) rotate({isMerch ? 5 : 0}deg)"
+                            aria-hidden={currDisplay === itemName ? "false" : "true"}
+                            translate=no
+                        />
+                    {/each}
+                </div>
+            </div>
+
+            <p>
+                Earn tokens from each project you build and ship. Use those tokens to
+                purchase <strong>crates</strong>, which unlock random prizes from its category.
+            </p>
+
+            <div
+                style:margin-top=-30px
+                style:margin-bottom=-20px;
+                id="landingCrates"
+                aria-label="A token, alongside examples of prize crates"
+                style:flex-direction={screenWidth > 750 ? "row" : "column"}
+            >
+                <div style:margin-top={screenWidth > 750 ? 0 : 50}px>
+                    <img
+                        src="/images/tokenArrow{screenWidth > 750 ? "" : "_mobile"}.webp"
+                        style:max-height=400px
+                        style:animation="pulseShape 3s infinite ease-in-out"
+                        id="landingCrates"
+                        alt=""
+                        translate="no"
+                    />
+                </div>
+
+                <div class="crateContainer">
+                    <div class="crate crateIkea">
+                        <img
+                            src="/images/crates/ikea.webp"
+                            alt=""
+                        />
+                    </div>
+
+                    <div class="crate crateHoodies">
+                        <img
+                            src="/images/crates/hoodies.webp"
+                            alt=""
+                        />
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section>
+            <h3 style:font-size=35px style:font-weight=900 style:margin-top=-150px;>
+                <span aria-hidden="true">what can I build?</span>
+                <span class="sr-only">What Projects can be Made</span>
+            </h3>
+            <p>Any software project, from games to websites, that meets the theme! It must be playable or viewable through the web, and shouldn't require installation.<br><i>If you need some ideas...</i></p>
+            <div id="ideas">
+                {#if screenWidth > 750}
+                <div style:width={screenWidth > 750 ? 50 : 100}% id="ideaSide">
+                    <div style="transform: rotate(0.25deg) translateX(100px)">A lofi-app with cute scenery and art</div>
+                    <div style="transform: rotate(0.5deg) translateY(30px)">A game where an angry goose chases you</div>
+                    <div style="transform: rotate(-1.5deg) translateY(85px) translateX(150px)">A website about all the plushies you own</div>
+                    <div style="transform: rotate(3deg) translateY(120px)">A virtual pet that you can interact with</div>
+                </div>
+                {:else}
+                <div id="ideaSide_mobile">
+                    <div>A lofi-app with cute scenery and art</div>
+                    <div>A game where an angry goose chases you</div>
+                    <div>A website about all the plushies you own</div>
+                    <div>A virtual pet that you can interact with</div>
+                </div>
+                {/if}
+                <div style:display={screenWidth > 750 ? "block" : "none"} id="ideasGraphic">
+                    <img src="/images/aftonsparv.webp" style="position: absolute; width: 100%; transform: translate(-50%, -50%); left: 37%; top: 50%;" alt="Alien plushie" />
+                    <!--<img src="/images/rocket.webp" style="position: fixed; height: 40%; transform: translate(-50%, -50%); left: 80%; top: 50%;" alt="Alien plushie" />-->
+                </div>
+            </div>
+            <p style="margin-left: 50px; margin-right: 50px;">It's really important that you <span style:font-family="Playwrite DK Loopet, Host Grotesk, Cal Sans; font-weight: 900; color: rgb(237, 233, 178);">keep your projects as human and creative as possible</span>; you're primarily rewarded on effort and the hours put into the project yourself.</p>
+        </section>
     </div>
-    <h3 style:font-size=35px style:font-weight=900 style:margin-top=-150px;>what can I build?</h3>
-    <p>Any software project, from games to websites, that meets the theme! The best projects also typically include original art.</p>
-    <div id="ideas">
-         <div style:width={screenWidth > 750 ? 50 : 100}% id="ideaSide">
-            <div>A lofi-app with cute scenery and art</div>
-            <div>A game where an angry goose chases you</div>
-            <div>A website about all the plushies you own</div>
-            <div>A virtual pet</div>
-         </div>
-         <div style:display={screenWidth > 750 ? "block" : "none"} style="width: 50%">
-            <img src="/images/aftonsparv.webp" alt="Alien plushie" />
-         </div>
-    </div>
-</div>
+</main>
